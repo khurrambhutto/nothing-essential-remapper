@@ -8,3 +8,6 @@ local.properties
 *.keystore
 .firecrawl/
 
+
+# Local website verification artifacts
+docs/.taste-skill/

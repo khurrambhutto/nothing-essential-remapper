@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="round" data-ground="sand" data-buttons="pill" data-motion>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="site-kind" content="software">
+  <meta name="page-type" content="software">
+  <title>Nothing Essential · Essential key remapper for Android</title>
+  <meta name="description" content="Remap the Essential key to a flashlight, camera or app. Download the open-source Android APK and follow the phone-only setup. Tested only on CMF Phone 2 Pro.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/system.css">
+  <link rel="stylesheet" href="assets/motion/motion.css">
+  <link rel="stylesheet" href="assets/layout/layout.css">
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="assets/system.js"></script>
+  <script type="module" src="assets/motion/motion.js"></script>
+  <script type="module" src="assets/layout/layout.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body id="top">
+<!-- Software. Collage hero, paper grey, Plex Sans and Mono, pill buttons, dark setup section. -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="nav__logo" href="#top"><img src="assets/logo.svg" width="36" height="36" alt="">Nothing Essential</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#setup">Setup</a></div>
+      <div class="nav__item"><a class="nav__link" href="#help">Help</a></div>
+      <div class="nav__item"><a class="nav__link" href="#restore">Restore</a></div>
+    </nav>
+    <div class="nav__actions"><a class="btn btn--secondary" href="https://github.com/khurrambhutto/nothing-essential-remapper">View on GitHub</a></div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M1 6H19M1 14H19" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+</header>
+<main>
+  <section class="hero hero--collage" aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="edition">ANDROID 12+ &nbsp; / &nbsp; FREE &amp; OPEN SOURCE</p>
+        <h1 id="hero-h">Remap your Essential key.</h1>
+        <p class="hero__lead">Press once for the flashlight, twice for your favorite app, or hold for the camera. Choose what each gesture does.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="https://github.com/khurrambhutto/nothing-essential-remapper/releases/download/v0.7.0/Nothing-Essential-v0.7.0.apk">Download APK</a>
+          <a class="btn btn--secondary" href="#setup">Read setup guide</a>
+        </div>
+        <p class="compat">Tested only on the <strong>CMF Phone 2 Pro</strong> running Android 16. Other phones and firmware are unverified.</p>
+        <a class="release" href="https://github.com/khurrambhutto/nothing-essential-remapper/releases/tag/v0.7.0">v0.7.0 &nbsp;·&nbsp; Release notes and checksum ↗</a>
+      </div>
+      <div class="hero__art" aria-label="Interactive preview. Changes here apply only to this demo." role="group">
+        <div class="device app-frame">
+          <div class="screen">
+            <div class="island"></div>
+            <div class="app-title">Essential key</div>
+            <button class="master" type="button" aria-pressed="true">Remap key <span></span></button>
+            <div class="gestures">
+              <button type="button"><i></i><span>Single press<small>Flashlight</small></span></button>
+              <button type="button"><i></i><span>Double press<small>Calculator</small></span></button>
+              <button type="button"><i></i><span>Long press<small>Camera</small></span></button>
+            </div>
+            <div class="picker" hidden>
+              <button class="dismiss" aria-label="Close action picker">×</button>
+              <b>Single press</b>
+              <button>Do nothing</button><button>Flashlight</button><button>Camera</button><button>Calculator</button>
+            </div>
+          </div>
+        </div>
+        <div class="result" aria-live="polite"><img loading="lazy" src="assets/logo.svg" width="44" height="44" alt=""><div><small>Single press</small><strong>Flashlight</strong></div></div>
+      </div>
+    </div></div>
+  </section>
+  <section id="setup" class="ground-inverse" aria-labelledby="guide">
+    <div class="wrap">
+      <h2 id="guide">Set up on your phone</h2>
+      <div class="guide-grid">
+        <div class="steps">
+          <details name="setup" open>
+            <summary>Install the APK</summary>
+            <p>Open the <a href="https://github.com/khurrambhutto/nothing-essential-remapper/releases/latest">GitHub release</a> and download the .apk file. Open it and allow installation from your browser if Android asks. You can revoke that permission afterward.</p>
+            <p>Turn on <strong>Remap key</strong>. Setup disables Essential Space and Essential Recorder, including stock note capture and the yellow animation. Review the list before continuing.</p>
+          </details>
+          <details name="setup">
+            <summary>Enable wireless debugging</summary>
+            <p>Choose <strong>Use wireless pairing</strong> and allow the temporary notification. Join a trusted Wi-Fi network. If needed, open Settings → About phone → Software information and tap <strong>Build number</strong> seven times.</p>
+            <p>Tap <strong>Start setup</strong>. In Developer options, turn on Wireless debugging. This grants powerful debugging access. No computer or root is required.</p>
+          </details>
+          <details name="setup">
+            <summary>Enter the pairing code</summary>
+            <p>Open Wireless debugging → <strong>Pair device with pairing code</strong>. Leave that dialog open. Pull down the notification shade, expand <strong>Essential key setup</strong>, tap <strong>Enter code</strong> and send the six digits there. Keep the code private.</p>
+            <p>Return to the app. Once both stock apps are disabled, you can turn off Wireless debugging and Developer options.</p>
+          </details>
+          <details name="setup">
+            <summary>Allow button access</summary>
+            <p>Open Accessibility from the app. Find <strong>Essential button detector</strong> under downloaded apps and turn on the service. Return to Nothing Essential.</p>
+            <p>If asked, tap <strong>Start test</strong> and press the physical Essential key within 15 seconds. Stop if the app cannot identify the key.</p>
+          </details>
+          <details name="setup">
+            <summary>Choose your shortcuts</summary>
+            <p>Confirm <strong>Turn on</strong>. Tap Single press, Double press or Long press. Choose Flashlight, Camera, Open app or Do nothing. Each gesture starts unassigned.</p>
+            <p>Try it while unlocked. A single press waits 300 ms for a second press. Hold for 600 ms to trigger a long press.</p>
+          </details>
+        </div>
+        <div class="guide-art" aria-hidden="true">
+          <div class="step-icon"><img loading="lazy" src="assets/logo.svg" alt="" width="96" height="96"></div>
+          <div class="mock"><span>Nothing Essential</span><strong>Remap key</strong><em>Use wireless pairing</em></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="help" aria-labelledby="faq-title">
+    <div class="wrap">
+      <h2 id="faq-title">Help and recovery</h2>
+      <div class="help-grid">
+        <div>
+          <details id="restore" name="help" open>
+            <summary>How do I restore the stock button?</summary>
+            <p>Turn off <strong>Remap key</strong> to stop actions. Choose <strong>Restore Essential key</strong> before uninstalling. Turn Wireless debugging back on and follow the prompts. A saved pairing can reconnect automatically.</p>
+            <p>Restore covers both stock apps, even if one was disabled before setup. Check that both are enabled, then turn debugging off. Uninstalling alone leaves them disabled.</p>
+          </details>
+          <details name="help">
+            <summary>Which phones work?</summary>
+            <p>Only the CMF Phone 2 Pro (A001) on Android 16 has been tested. Android 12 is the minimum for installation. Other devices must deliver the same hardware event. If detection fails after disabling the stock apps, use Restore Essential key.</p>
+          </details>
+          <details name="help">
+            <summary>What if pairing times out?</summary>
+            <p>Check Wi-Fi, Wireless debugging and notification access. Start setup again and request a fresh code. The pairing notification expires after two minutes. If Android offers Disable or Enable on the stock app’s info page, you can also use that option.</p>
+          </details>
+          <details name="help">
+            <summary>Can I close the app?</summary>
+            <p>Yes. The accessibility service keeps listening after you swipe the app away. No ongoing notification is needed. Locking pauses actions and turns off a light the app switched on. After a force-stop, reopen the app and check Remap key.</p>
+          </details>
+          <details name="help">
+            <summary>What can the app access?</summary>
+            <p>The service filters hardware button events while unlocked. It cannot read screen content. App choices stay on the device. Wireless pairing uses local network discovery and connects only to this phone. To revoke pairing, forget NothingEssential under Wireless debugging.</p>
+          </details>
+          <details name="help">
+            <summary>Why is Accessibility restricted?</summary>
+            <p>Android may restrict apps installed from an APK. Check the source and signature before granting access. On supported versions, open Settings → Apps → Nothing Essential → More → Allow restricted settings, then return to Accessibility.</p>
+          </details>
+        </div>
+        <aside>
+          <img loading="lazy" src="assets/logo.svg" alt="" width="68" height="68">
+          <h3>Report a problem</h3>
+          <p>Include your phone model, Android and Nothing OS versions, and the gesture you tried. Leave out pairing codes and private logs.</p>
+          <a class="btn btn--primary" href="https://github.com/khurrambhutto/nothing-essential-remapper/issues/new">Open an issue</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Independent project. Unaffiliated with Nothing.</span>
+  <a href="https://github.com/khurrambhutto/nothing-essential-remapper/blob/main/LICENSE">GPL-3.0-only</a>
+  <a href="https://github.com/khurrambhutto/nothing-essential-remapper">Source code</a>
+  <a href="#top">Back to top ↑</a>
+</div></footer>
+</body>
+</html>

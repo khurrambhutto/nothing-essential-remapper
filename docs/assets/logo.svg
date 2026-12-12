@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84" width="168" height="168" role="img" aria-label="Nothing Essential">
+  <rect width="84" height="84" rx="23" fill="#151514"/>
+  <g fill="#f8f7f2">
+    <rect x="18" y="16" width="16" height="52" rx="8"/>
+    <circle cx="47" cy="42" r="5.5"/>
+    <circle cx="61" cy="42" r="5.5"/>
+    <rect x="41.5" y="57" width="25" height="11" rx="5.5"/>
+  </g>
+  <circle cx="48.5" cy="23" r="7" fill="#ff4938"/>
+</svg>
