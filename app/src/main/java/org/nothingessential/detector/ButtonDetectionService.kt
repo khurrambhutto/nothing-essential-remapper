@@ -17,8 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Job
 import java.io.FileDescriptor
 import java.io.PrintWriter
 
@@ -27,8 +26,15 @@ class ButtonDetectionService : AccessibilityService() {
     private var captureRequestsFiltering = false
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var flashlight: FlashlightController
-    private lateinit var notification: BackgroundModeNotification
     private var receiverRegistered = false
+    private var flashlightJob: Job? = null
+    private val essentialReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (CaptureMonitor.state.value.backgroundEnabled && essentialApps().toDisable != null) {
+                CaptureMonitor.stop()
+            }
+        }
+    }
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
@@ -41,15 +47,18 @@ class ButtonDetectionService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        flashlight = FlashlightRuntime.get(this)
+        if (!::flashlight.isInitialized) flashlight = FlashlightController(applicationContext)
         flashlight.activate()
-        notification = BackgroundModeNotification(this)
+        val settings = SavedControlSettings(this)
+        CaptureMonitor.configure(settings)
+        if (settings.backgroundEnabled && (!settings.verified || essentialApps().toDisable != null)) CaptureMonitor.stop()
         CaptureMonitor.connected(setFiltering = { enabled ->
             captureRequestsFiltering = enabled
             if (!enabled) consumption.discardPassThroughPresses()
             updateFiltering()
-        }, unlocked = ::deviceUnlocked, notificationsAllowed = notification::allowed,
-            toggle = flashlight::toggle, cleanup = flashlight::turnOffOwnedLight)
+        }, unlocked = ::deviceUnlocked,
+            toggle = flashlight::toggle, cleanup = flashlight::turnOffOwnedLight,
+            flashlightAvailable = { flashlight.state.value.available }, open = ::openTarget)
         if (!receiverRegistered) {
             val filter = IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_OFF)
@@ -58,28 +67,28 @@ class ButtonDetectionService : AccessibilityService() {
             }
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
             else @Suppress("DEPRECATION") registerReceiver(screenReceiver, filter)
+            val packages = EssentialApp.changes()
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(essentialReceiver, packages, Context.RECEIVER_NOT_EXPORTED)
+            else @Suppress("DEPRECATION") registerReceiver(essentialReceiver, packages)
             receiverRegistered = true
         }
-        scope.launch {
-            CaptureMonitor.state.map { it.backgroundEnabled to it.unlocked }.distinctUntilChanged()
-                .collect { notification.update(CaptureMonitor.state.value) }
-        }
-        scope.launch {
+        flashlightJob?.cancel()
+        flashlightJob = scope.launch {
             flashlight.state.collect {
-                if (!it.available && CaptureMonitor.state.value.actionsEnabled) CaptureMonitor.setActionsEnabled(false)
+                CaptureMonitor.refreshEnvironment()
             }
         }
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
-        CaptureMonitor.refreshEnvironment()
         if (!CaptureMonitor.state.value.isCapturing && !CmfTestKey.matches(event.keyCode, event.scanCode)) return false
+        CaptureMonitor.refreshEnvironment()
         val edge = when (event.action) {
             KeyEvent.ACTION_DOWN -> KeyEdge.DOWN
             KeyEvent.ACTION_UP -> KeyEdge.UP
             else -> return false
         }
-        val isVirtual = event.device?.isVirtual != false ||
+        val isVirtual = event.device?.isVirtual != false || event.device?.isExternal != false ||
             event.flags and KeyEvent.FLAG_SOFT_KEYBOARD != 0
         val isExcluded = event.keyCode in excludedKeys
         val consume = consumption.onEdge(
@@ -87,7 +96,7 @@ class ButtonDetectionService : AccessibilityService() {
             intercept = CaptureMonitor.mayInterceptButton && !event.isPrintingKey &&
                 !isVirtual && !isExcluded,
         )
-        CaptureMonitor.observe(
+        if (consume || CaptureMonitor.state.value.isCapturing) CaptureMonitor.observe(
             keyCode = event.keyCode,
             scanCode = event.scanCode,
             keyName = KeyEvent.keyCodeToString(event.keyCode),
@@ -127,6 +136,7 @@ class ButtonDetectionService : AccessibilityService() {
         writer.println("serviceConnected=${state.serviceConnected}")
         writer.println("actionsEnabled=${state.actionsEnabled}")
         writer.println("backgroundEnabled=${state.backgroundEnabled}")
+        writer.println("savedBackgroundEnabled=${SavedControlSettings(this).backgroundEnabled}")
         writer.println("monitorUnlocked=${state.unlocked}")
         writer.println("deviceUnlocked=${deviceUnlocked()}")
         writer.println("captureActive=${state.isCapturing}")
@@ -141,11 +151,13 @@ class ButtonDetectionService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
 
     override fun onInterrupt() {
-        CaptureMonitor.stop()
+        // Cancel partial input without forgetting the user's enabled background mode.
+        CaptureMonitor.interrupted()
     }
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         CaptureMonitor.disconnected()
+        flashlightJob?.cancel()
         consumption.reset()
         captureRequestsFiltering = false
         return super.onUnbind(intent)
@@ -155,9 +167,11 @@ class ButtonDetectionService : AccessibilityService() {
         CaptureMonitor.disconnected()
         consumption.reset()
         scope.cancel()
-        if (receiverRegistered) unregisterReceiver(screenReceiver)
+        if (receiverRegistered) {
+            unregisterReceiver(screenReceiver)
+            unregisterReceiver(essentialReceiver)
+        }
         if (::flashlight.isInitialized) flashlight.deactivate()
-        if (::notification.isInitialized) notification.cancel()
         super.onDestroy()
     }
 

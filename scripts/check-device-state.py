@@ -8,7 +8,7 @@ import time
 COMPONENT = "org.nothingessential.detector/.ButtonDetectionService"
 FIELDS = {
     "serviceConnected", "actionsEnabled", "backgroundEnabled", "monitorUnlocked",
-    "deviceUnlocked", "captureActive", "gestureCount", "flashlightAvailable", "flashlightOn",
+    "deviceUnlocked", "captureActive", "gestureCount", "flashlightAvailable", "flashlightOn", "savedBackgroundEnabled",
 }
 
 
@@ -30,15 +30,18 @@ def main():
             if separator and name in FIELDS:
                 state[name] = value == "true" if value in ("true", "false") else int(value)
         if FIELDS - state.keys():
-            raise RuntimeError("No complete app status found. Install v0.4.1+ and enable its accessibility service.")
+            enabled = adb("shell", "settings", "get", "secure", "enabled_accessibility_services")
+            if "org.nothingessential.detector/" not in enabled:
+                raise RuntimeError("Android accessibility access is off for the detector. Enable Essential button detector in Android accessibility settings; reopening the app cannot grant this access.")
+            raise RuntimeError("No complete service status found. The service may be reconnecting; verify v0.5.0+ is installed and retry.")
         return state
 
     def matches(state, expected):
         if expected == "active":
-            return all(state[k] for k in ("serviceConnected", "actionsEnabled", "backgroundEnabled", "monitorUnlocked", "deviceUnlocked"))
+            return all(state[k] for k in ("serviceConnected", "actionsEnabled", "backgroundEnabled", "savedBackgroundEnabled", "monitorUnlocked", "deviceUnlocked"))
         if expected == "paused":
             return state["backgroundEnabled"] and not state["monitorUnlocked"] and not state["deviceUnlocked"]
-        return not state["actionsEnabled"] and not state["backgroundEnabled"] and not state["flashlightOn"]
+        return not state["actionsEnabled"] and not state["backgroundEnabled"] and not state["flashlightOn"] and not state["savedBackgroundEnabled"]
 
     def wait_for(expected):
         deadline = time.monotonic() + 5

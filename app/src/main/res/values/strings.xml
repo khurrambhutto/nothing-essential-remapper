@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nothing Essential Detector</string>
+    <string name="app_name">Nothing Essential</string>
     <string name="service_name">Essential button detector</string>
-    <string name="service_description">Recognizes Essential button gestures. Optional background mode uses only the confirmed Essential key while the screen is unlocked, with a status notification and Stop button. Double press can toggle the flashlight. Raw diagnostic capture runs only while the detector is open. Finishes consuming matching releases. Does not read screen content, store files, or send data.</string>
+    <string name="service_description">Filters hardware button events to remap the Essential key while unlocked. Only the Essential key is intercepted. Uses your saved choices to toggle the flashlight or open apps. Turn off Remap key in the app to stop. No screen content is read and no key events are saved or sent.</string>
 </resources>

@@ -77,3 +77,39 @@ A physical screen-off/wake cycle exposed stale paused state after the OS had bec
 SCREEN_ON now starts at most five Handler checks within three seconds, stopping early on confirmed unlock, Stop, or screen-off. USER_PRESENT and ordinary state checks remain authoritative; a still-locked device never becomes actionable merely because a retry ran. The foreground wake path also recovers readiness without rearming disabled actions. This is bounded transition recovery, not continuous background polling. Real authentication must still be completed by the user.
 
 Robolectric 4.16.1 is a test-only dependency; its [paused-looper support](https://robolectric.org/javadoc/4.16/org/robolectric/shadows/ShadowPausedLooper.html) lets host tests exercise the real Handler deadlines and uptime clock without an emulator. The regression, lifecycle suite, and physical CLI sequence passed after the fix. See DEVICE-TEST.md for the exact observations and limits.
+
+## Version 0.5.0 persistent background control
+
+This section supersedes the earlier reset-off behavior. The user requested recovery after closing the app, process death, and reboot. Only the background-control opt-in is saved in private SharedPreferences. It defaults off; no diagnostic events, gestures, flashlight state, or pending press is persisted. The existing manifest disables backup.
+
+The [AccessibilityService lifecycle](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) remains system-managed. Recovery runs in onServiceConnected, without a boot receiver, foreground service, restart alarm, battery exemption, or new permission. A saved opt-in restores actions and background monitoring after notification readiness is checked; screen and keyguard checks still pause actions until unlocked. The service can reconnect before torch callbacks report readiness, so temporary torch unavailability must not erase the saved opt-in. It pauses action execution and updates the notification instead.
+
+Explicit Stop writes disabled before returning and clears runtime control and any app-owned light. Activity departure and service teardown clear temporary state without changing the saved opt-in. The notification receiver also writes Stop when delivered into a fresh process before service binding. Missing notification permission clears the saved opt-in, so granting permission later cannot silently rearm control.
+
+[SharedPreferences.Editor.commit](https://developer.android.com/reference/android/content/SharedPreferences.Editor#commit()) synchronously reports whether the settings write succeeded. This implementation uses a single boolean write at user control changes, including Stop, and reports save failures in the activity. It does not write on each key event.
+
+[Android stopped-state rules](https://developer.android.com/about/versions/15/behavior-changes-all#stopped-state) prevent automatic recovery after force-stop until user interaction removes that state. Swiping a task away, process death, and force-stop must be tested and reported as different events. A host reconnect test proves app restoration logic, not that Nothing OS will rebind the service after every interruption.
+
+A second host regression reproduced a late-unlock gap: wake retries expire at three seconds; if unlock occurs later without USER_PRESENT, disabling key filtering while paused prevents even the next Essential press from checking the device state. The final implementation keeps filtering requested for an explicitly armed background mode. Every key callback rechecks the device state; locked events pass through without recognition, raw retention, or action execution, except for the matching tail of an already consumed key pair. This changes listener readiness, not permission to execute lock-screen actions. The regression models Android delivery by withholding input whenever filtering is disabled, and failed before the fix.
+
+## Version 0.5.1 Essential Space restoration entry point
+
+[Settings.ACTION_APPLICATION_DETAILS_SETTINGS](https://developer.android.com/reference/android/provider/Settings#ACTION_APPLICATION_DETAILS_SETTINGS) opens one package's app-info screen using a package URI. The connected A001 shows an Enable control for the disabled `com.nothing.ntessentialspace` package. The app uses this supported user-facing path rather than requesting privileged package-control permissions or executing shell commands.
+
+Restore first persists Stop and clears runtime control and any app-owned flashlight. Only then does it open the app-info screen. The confirmation explicitly tells the user to tap Enable in Android; opening settings is not reported as successful package restoration. A save failure blocks navigation, and missing/restricted settings screens provide manual instructions. The developer restore command in DEVICE-TEST.md remains available for returning the experimental package flag to its exact original default state; Android's Enable control may instead set an explicitly enabled state.
+
+## 0.6.0 remapping
+
+Android's [scoped package visibility](https://developer.android.com/training/package-visibility/declaring) permits a launcher intent query and a named Essential Space package query. Store the selected launcher component locally. Start it with a launcher intent and a new task from the accessibility service. The [still camera action](https://developer.android.com/reference/android/provider/MediaStore#INTENT_ACTION_STILL_IMAGE_CAMERA) opens camera UI without requesting an image result. An accepted launch request alone does not prove the target became visible.
+
+The CMF profile accepts only internal, nonvirtual key 0 / scan 250. Unverified models require a deliberate matching gesture first. Notification readiness and lock checks apply to every action. Torch availability affects only the torch action. Stopping preserves assignments, and a fresh opt-in prevents the old detector from silently changing behavior after an update.
+
+## 0.6.1 dual-package setup
+
+[AOSP PackageManagerService](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/pm/PackageManagerService.java) restricts enabled-state changes outside the caller’s packages. The remapper has no privileged package-management permission. Use Android app details and verify the resulting state. [PackageManagerShellCommand](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/pm/PackageManagerShellCommand.java) translates the current-user argument for enabled-state commands. The optional instructions are for the owner on a trusted computer. The app never executes them. The two known packages are explicitly queried. Do not infer additional package names from overlays or other apps.
+
+## 0.7.0 phone-only setup
+
+[Android wireless debugging](https://developer.android.com/tools/adb#wireless) advertises separate pairing and connection services. The setup service uses [LibADB Android 3.1.1](https://github.com/MuntashirAkon/libadb-android/tree/3.1.1) for discovery, pairing and transport and Conscrypt for TLS. Its mDNS listener filters to device addresses. LocalAdb hard-codes IPv4 loopback for both connections and accepts only the two stock package names from the enum. The library uses ADB pairing rather than Web PKI. Lint flags its permissive TLS trust manager. Do not pass arbitrary hosts or arbitrary commands into this path.
+
+The non-exported pairing service is a short foreground service with a two-minute deadline. A session-specific explicit mutable PendingIntent accepts the notification reply only while a local pairing service is advertised. The notification permission is no longer an eligibility condition for the accessibility service. The user-requested silent mode supersedes the earlier ongoing notification requirement. The in-app switch remains the Stop control.

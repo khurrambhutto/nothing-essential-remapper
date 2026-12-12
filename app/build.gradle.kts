@@ -11,8 +11,8 @@ android {
         applicationId = "org.nothingessential.detector"
         minSdk = 31
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.4.1"
+        versionCode = 10
+        versionName = "0.7.0"
     }
 
     compileOptions {
@@ -31,6 +31,8 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+    implementation("org.conscrypt:conscrypt-android:2.5.3")
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.activity:activity-compose:1.13.0")
     // The BOM pins Material 3 1.4.0. The newest expressive components (ListItem,
@@ -43,3 +45,8 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.16.1")
 }
 
+
+// Robolectric supplies the desktop Conscrypt build. Android JNI runs only on the phone.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "org.conscrypt", module = "conscrypt-android")
+}

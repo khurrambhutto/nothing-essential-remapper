@@ -18,7 +18,7 @@ data class FlashlightState(
 )
 
 /** Uses torch APIs only. Never opens a camera, captures an image, or stores media. */
-class FlashlightController(private val context: Context) {
+class FlashlightController(context: Context) {
     private val manager = context.getSystemService(CameraManager::class.java)
     private val mutableState = MutableStateFlow(FlashlightState())
     val state = mutableState.asStateFlow()
@@ -115,10 +115,4 @@ class FlashlightController(private val context: Context) {
     private fun fail(message: String) {
         mutableState.value = mutableState.value.copy(available = false, busy = false, message = message)
     }
-}
-
-/** Application context avoids retaining an activity while background mode is enabled. */
-object FlashlightRuntime {
-    private var instance: FlashlightController? = null
-    fun get(context: Context): FlashlightController = instance ?: FlashlightController(context.applicationContext).also { instance = it }
 }
